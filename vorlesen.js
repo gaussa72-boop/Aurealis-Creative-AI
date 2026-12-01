@@ -1,0 +1,41 @@
+/* Ate Rea / Cosmican / CharacterVerse / Technologisierte Einheit
+   Warmer deutscher Vorleseraum mit auswählbarer weiblicher und männlicher Systemstimme. */
+(()=> {
+ "use strict";
+ if(window.__ateReaWarmReaderInstalled)return;
+ window.__ateReaWarmReaderInstalled=true;
+ const main=document.querySelector("main");
+ if(!main || main.querySelector("#readerText,#chapterText,#playBtn,#play,.reader-controls"))return;
+ if(!main.querySelector("article,.body,.post-content,.entry-content"))return;
+ if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window))return;
+ const style=document.createElement("style");
+ style.textContent=".ate-reader{position:relative;z-index:4;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 16px;margin:18px 0 26px;background:linear-gradient(135deg,#171512f2,#0d1118f2);border:1px solid #c7a65d77;box-shadow:0 10px 30px #0005;color:#e8d8b0;font:12px/1.45 system-ui,sans-serif}"+
+ ".ate-reader .reader-title{font:500 19px Georgia,serif;color:#f2dfad;margin-right:auto}"+
+ ".ate-reader button,.ate-reader select{border:1px solid #b99a5b88;background:#111820;color:#f0dfb8;padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}"+
+ ".ate-reader button:hover,.ate-reader button[aria-pressed=true]{background:#4a3920;border-color:#e4c27a}"+
+ ".ate-reader button:focus-visible,.ate-reader select:focus-visible{outline:2px solid #e8c77e;outline-offset:2px}"+
+ ".ate-reader button:disabled{opacity:.42;cursor:not-allowed}"+
+ ".ate-reader select{max-width:min(260px,100%);min-width:170px}"+
+ ".ate-reader .reader-status{width:100%;color:#c3b99f;font-size:11px;min-height:16px}"+
+ "@media(max-width:620px){.ate-reader{margin:12px 0;padding:12px}.ate-reader .reader-title{width:100%}.ate-reader select{max-width:100%;flex:1}}";
+ document.head.appendChild(style);
+ const bar=document.createElement("section");bar.className="ate-reader";bar.setAttribute("role","region");bar.setAttribute("aria-label","Vorlesefunktion");
+ bar.innerHTML='<span class="reader-title">✧ Warmer Erzählraum</span><button type="button" data-gender="female" aria-pressed="false">♀ Frauenstimme</button><button type="button" data-gender="male" aria-pressed="false">♂ Männerstimme</button><button type="button" data-action="play">▶ Vorlesen</button><button type="button" data-action="pause">Ⅱ Pause</button><button type="button" data-action="stop">■ Stopp</button><label for="ate-reader-voice">Stimme</label><select id="ate-reader-voice" aria-label="Deutsche Erzählerstimme"><option>Deutsche Stimmen werden geladen …</option></select><span class="reader-status" aria-live="polite">Wähle eine warme Frauen- oder Männerstimme. Die verfügbaren Stimmen kommen vom Gerät.</span>';
+ main.prepend(bar);
+ const status=bar.querySelector(".reader-status"),select=bar.querySelector("select"),femaleBtn=bar.querySelector('[data-gender="female"]'),maleBtn=bar.querySelector('[data-gender="male"]');
+ let voices=[],chosen=null,gender="female",chunks=[],chunkIndex=0,token=0,reading=false;
+ const femaleRE=/(anna|katja|petra|heike|marlene|helena|vicki|samantha|nina|june|tessa|sarah|eva|lena|mila|female|frau|weiblich)/i;
+ const maleRE=/(markus|stefan|daniel|yannick|lukas|thomas|martin|oliver|sebastian|bernd|hans|david|max|tom|leo|male|mann|männlich)/i;
+ function classify(v){const g=String(v.gender||"").toLowerCase();if(g==="female"||g==="f")return "female";if(g==="male"||g==="m")return "male";if(femaleRE.test(v.name||""))return "female";if(maleRE.test(v.name||""))return "male";return "unknown";}
+ function germanVoices(){return window.speechSynthesis.getVoices().filter(v=>/^de([-_]|$)/i.test(v.lang||""));}
+ function setMode(g,announce=true){gender=g;const matches=voices.filter(v=>classify(v)===g);femaleBtn.setAttribute("aria-pressed",String(g==="female"));maleBtn.setAttribute("aria-pressed",String(g==="male"));if(!matches.length){chosen=null;status.textContent=(g==="female"?"Keine eindeutig weibliche":"Keine eindeutig männliche")+" deutsche Systemstimme gefunden. Bitte aktiviere eine passende Stimme in den iOS-/macOS-Einstellungen oder wähle eine Stimme manuell aus der Liste.";return;}chosen=matches.find(v=>/natural|premium|enhanced|neural|online/i.test(v.name))||matches[0];select.value=chosen.name;if(announce)status.textContent=(g==="female"?"Warme Frauenstimme":"Warme Männerstimme")+" gewählt: "+chosen.name+".";}
+ function loadVoices(){voices=germanVoices();select.innerHTML="";if(!voices.length){const o=document.createElement("option");o.value="";o.textContent="Keine deutsche Systemstimme verfügbar";select.append(o);femaleBtn.disabled=true;maleBtn.disabled=true;status.textContent="Keine deutsche Systemstimme verfügbar. Lade in den Geräteeinstellungen eine deutsche Stimme herunter und öffne die Seite erneut.";return;}femaleBtn.disabled=!voices.some(v=>classify(v)==="female");maleBtn.disabled=!voices.some(v=>classify(v)==="male");voices.forEach(v=>{const o=document.createElement("option");o.value=v.name;const c=classify(v),symbol=c==="female"?"♀":c==="male"?"♂":"◇";o.textContent=symbol+" "+v.name+" · "+v.lang;select.append(o);});const preferred=voices.find(v=>classify(v)==="female")||voices[0];chosen=preferred;gender=classify(preferred)==="male"?"male":"female";select.value=preferred.name;femaleBtn.setAttribute("aria-pressed",String(gender==="female"));maleBtn.setAttribute("aria-pressed",String(gender==="male"));status.textContent="Stimme bereit: "+preferred.name+". Du kannst zwischen Frauen- und Männerstimme wechseln.";}
+ function getReadableText(){const clone=main.cloneNode(true);clone.querySelectorAll(".ate-reader,header,nav,footer,script,style,button,select,[aria-hidden=true],.foot").forEach(e=>e.remove());return (clone.innerText||clone.textContent||"").replace(/\s+/g," ").trim();}
+ function stop(){token++;reading=false;chunks=[];window.speechSynthesis.cancel();status.textContent="Lesung beendet.";}
+ function splitIntoChunks(text){const words=text.split(/\s+/),out=[];let current="";for(const word of words){if((current+" "+word).length>1450&&current){out.push(current);current=word;}else current+=(current?" ":"")+word;}if(current)out.push(current);return out;}
+ function speakNext(myToken){if(myToken!==token||!reading)return;if(chunkIndex>=chunks.length){reading=false;status.textContent="Die Lesung ist beendet.";return;}const u=new SpeechSynthesisUtterance(chunks[chunkIndex++]);u.lang="de-DE";u.rate=.86;u.pitch=gender==="male"?.94:1.04;u.volume=1;const active=chosen||voices.find(v=>v.name===select.value)||null;if(active)u.voice=active;u.onend=()=>speakNext(myToken);u.onerror=(event)=>{if(myToken!==token)return;if(event.error==="canceled"||event.error==="interrupted")return;reading=false;status.textContent="Die Systemstimme konnte nicht fortsetzen. Bitte wähle eine andere Stimme und starte erneut.";};window.speechSynthesis.speak(u);}
+ function play(){if(!voices.length){status.textContent="Keine deutsche Stimme verfügbar. Bitte installiere eine Systemstimme.";return;}const text=getReadableText();if(!text){status.textContent="Auf dieser Seite wurde kein lesbarer Beitrag gefunden.";return;}stop();token++;reading=true;chunks=splitIntoChunks(text);chunkIndex=0;status.textContent="Die Chronik wird mit ruhigem Tempo und warmer Erzählintonation vorgelesen …";speakNext(token);}
+ bar.addEventListener("click",e=>{const g=e.target.closest("[data-gender]")?.dataset.gender;if(g){setMode(g);return;}const action=e.target.closest("[data-action]")?.dataset.action;if(!action)return;if(action==="play"){play();return;}if(action==="stop"){stop();return;}if(action==="pause"){if(window.speechSynthesis.paused){window.speechSynthesis.resume();status.textContent="Lesung wird fortgesetzt.";}else if(window.speechSynthesis.speaking){window.speechSynthesis.pause();status.textContent="Lesung pausiert.";}return;}});
+ select.addEventListener("change",()=>{chosen=voices.find(v=>v.name===select.value)||null;const c=chosen?classify(chosen):"unknown";if(c!=="unknown")setMode(c,false);else status.textContent="Stimme manuell gewählt. Die Geschlechtszuordnung ist für diese Systemstimme nicht eindeutig.";});
+ window.addEventListener("pagehide",()=>window.speechSynthesis.cancel());loadVoices();window.speechSynthesis.addEventListener?.("voiceschanged",loadVoices);
+})();
