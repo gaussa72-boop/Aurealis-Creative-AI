@@ -22,3 +22,12 @@
 - A4-PDF: 4 Seiten, 52.407 Bytes, Format und Textauslesbarkeit geprüft; Gesprächsdatei, nicht im Repository.
 - Render-Dienst srv-dbrq5vtg1s2s73d8a16g: main, Auto-Deploy yes, nicht suspendiert. Letzter zurückgegebener Live-Deploy dep-dc7qjdjbc2fs73894gc0 zeigt noch den vorherigen Commit 16504011fc1107e0155e410d4ada6238397d01b9. Merge-Commit noch nicht in der Deployliste sichtbar.
 - Öffentliche HTTP-Prüfung war nicht erfolgreich; Status bleibt „merged – Auto-Deploy ausstehend“, nicht „live“.
+
+
+## 02.12.2026 · Finaler Render- und PDF-Status
+- PR #7 gemergt; Merge-Commit 559e3f757db71e6979821c4bc724b62ce99cec1c.
+- Render-Deploy dep-dc85glvb9u1s73fqri70 erfolgreich als live abgeschlossen.
+- Auto-Deploy yes, Branch main, Dienst nicht suspendiert.
+- Der Technologiebeitrag und der Journalindex sind im ausgelieferten Main-Stand enthalten; /vorlesen.js ist genau einmal vor </body> eingebunden.
+- A4-PDF: 4 Seiten / 52.407 Bytes, Seitenformat und Textauslesbarkeit geprüft.
+- Öffentliche HTTP-Inhaltsprüfung konnte wegen DNS-/Abruffehler in der Laufumgebung nicht abgeschlossen werden. Render-Deploy live verifiziert; öffentliche Inhaltsauslieferung nicht verifiziert.
