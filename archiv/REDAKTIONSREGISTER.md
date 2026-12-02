@@ -13,3 +13,12 @@
 - PDF: Eigenes A4-PDF wird als Gesprächsdatei erstellt und geprüft; kein PDF-Binärartefakt im Repository.
 - GitHub: Branch editorial/2026-12-02-hologramm-projektor; PR-Nummer und Merge-SHA werden nach Erstellung ergänzt.
 - Render: Dienst technologisierte-einheit, Repository gaussa72-boop/Aurealis-Creative-AI, Branch main, Auto-Deploy yes, nicht suspendiert. Status bis Merge: vorbereitet – Veröffentlichung ausstehend.
+
+
+## 02.12.2026 · Merge- und Render-Nachtrag
+- PR #7 gemergt; Merge-Commit 559e3f757db71e6979821c4bc724b62ce99cec1c.
+- Neue HTML-Seite, Journalindex, Rohtext, redigierte Fassung und Quellenhinweis sind auf main.
+- Reader /vorlesen.js genau einmal vor </body>; Skript liegt im Repository-Root.
+- A4-PDF: 4 Seiten, 52.407 Bytes, Format und Textauslesbarkeit geprüft; Gesprächsdatei, nicht im Repository.
+- Render-Dienst srv-dbrq5vtg1s2s73d8a16g: main, Auto-Deploy yes, nicht suspendiert. Letzter zurückgegebener Live-Deploy dep-dc7qjdjbc2fs73894gc0 zeigt noch den vorherigen Commit 16504011fc1107e0155e410d4ada6238397d01b9. Merge-Commit noch nicht in der Deployliste sichtbar.
+- Öffentliche HTTP-Prüfung war nicht erfolgreich; Status bleibt „merged – Auto-Deploy ausstehend“, nicht „live“.
