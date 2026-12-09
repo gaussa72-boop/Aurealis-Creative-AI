@@ -1123,4 +1123,76 @@ def listings():
     with db() as c: cur=c.execute("INSERT INTO listings(title,kind,description,valuation,units,investor_share,platform_share,status,created_at) VALUES(?,?,?,?,?,?,?,?,?)",(title,kind,desc,value,units,70,30,"demo-only",datetime.now(timezone.utc).isoformat()))
     return jsonify(id=cur.lastrowid,ok=True,status="demo-only",profit_split={"investors_percent":70,"platform_percent":30},note="Keine echten Anteile, Wertpapiere, Token, Zahlungen oder Eigentumsübertragungen.")
 
+
+@app.get("/api/admin/integration-audit")
+@admin
+def integration_audit():
+    """Read-only configuration audit. Never returns secret values."""
+    def present(key):
+        return bool(os.getenv(key, "").strip())
+
+    def group(title, keys, note, status_override=None):
+        missing = [key for key in keys if not present(key)]
+        if status_override:
+            status = status_override
+        elif not missing:
+            status = "Variablen vorhanden · Verbindung nicht getestet"
+        elif len(missing) == len(keys):
+            status = "Nicht eingerichtet"
+        else:
+            status = "Teilweise konfiguriert"
+        details = (["Fehlt: " + ", ".join(missing)] if missing else ["Variablen vorhanden: " + ", ".join(keys)])
+        details.append(note)
+        return {"title": title, "status": status, "details": details, "missing": missing}
+
+    mode = os.getenv("MINING_POOL_MODE", "internal").strip().lower()
+    groups = [
+        group("Superadmin & Session", ["FLASK_SECRET_KEY", "SUPERADMIN_PASSWORD"],
+              "Sitzungs- und Superadmin-Geheimnisse sind serverseitig erforderlich."),
+        group("OpenAI Responses API", ["OPENAI_API_KEY"],
+              "OPENAI_MODEL ist optional; aktuelle Modellwahl: " + os.getenv("OPENAI_MODEL", "Default")[:80] + ". API-Zugriff/Kontingent muss separat getestet werden."),
+        group("ULTIMA Agent Bridge", ["ULTIMA_AGENT_SHARED_TOKEN"],
+              "Geschützte Endpunkte: /api/agent/health und /api/agent/analyze. Das Gegenstück muss denselben Token sicher in Render besitzen."),
+        group("ASIC / Mining Hardware", ["MINING_GATEWAY_URL", "MINING_GATEWAY_TOKEN"],
+              "Erwartet einen HTTPS-Gateway mit GET /api/status; derzeit nur Read-only-Telemetrie, keine Miner-Steuerung."),
+        group("Mining-Pool Rewards", ["MINING_POOL_API_URL", "MINING_POOL_API_TOKEN"],
+              "Pool-Modus: " + (mode or "internal") + ". Für echte Rewards muss ein Pool-Adapter bestätigte Satoshis und eine stabile settlement_id liefern.",
+              "Interne Simulation · keine echten Rewards" if mode == "internal" else None),
+        group("Automatische Mining-Auszahlung", ["MINING_PAYOUT_GATEWAY_URL", "MINING_PAYOUT_GATEWAY_TOKEN", "MINING_PAYOUT_ADDRESS", "MINING_CRON_TOKEN"],
+              "Zusätzlich erforderlich: MINING_AUTO_PAYOUT_ENABLED=true und ein Scheduler-Aufruf von /api/mining/rewards/settle. Noch keine Auszahlung aktivieren, bevor Pool und Gateway real geprüft wurden."),
+        group("Bitcoin Core RPC", ["BITCOIN_RPC_URL", "BITCOIN_RPC_USER", "BITCOIN_RPC_PASSWORD", "BITCOIN_RPC_WALLET"],
+              "Separater Superadmin-Auszahlungsweg. Entfernte RPC-Endpunkte müssen HTTPS verwenden; private Schlüssel bleiben im Node-Wallet."),
+    ]
+    groups.append({
+        "title": "Primäre OMNIA-Datenbank",
+        "status": "SQLite-Konfiguration vorhanden · PostgreSQL-Integration offen",
+        "details": [
+            "DATABASE_PATH: " + ("vorhanden" if present("DATABASE_PATH") else "nicht gesetzt"),
+            "DATABASE_URL: " + ("vorhanden" if present("DATABASE_URL") else "fehlt"),
+            "Die Haupttabellen in app.py verwenden aktuell sqlite3 und DATABASE_PATH. PostgreSQL-Unterstützung aus mining_rewards.py betrifft nur das separate Mining-Payout-Ledger."
+        ],
+        "missing": [] if present("DATABASE_URL") else ["DATABASE_URL", "PostgreSQL-Adapter für die Haupttabellen"]
+    })
+    groups.append({
+        "title": "Marktdaten-Provider",
+        "status": "Öffentliche Provider im Code · keine privaten API-Keys vorgesehen",
+        "details": [
+            "CoinGecko und CoinPaprika für Krypto; Yahoo Finance für Aktien.",
+            "Provider-Verfügbarkeit und Rate-Limits werden erst beim jeweiligen Abruf geprüft."
+        ],
+        "missing": []
+    })
+    groups.append({
+        "title": "API-Connector-Register",
+        "status": "Metadaten-Register · Adapter fehlen je Connector",
+        "details": [
+            "Die UI speichert Name, Basis-URL und Secret-Variablenname mit Status planned.",
+            "OAuth/API-Scopes, konkrete Adapter, Secret-Prüfung, Rate-Limits und Funktionstests sind pro Dienst noch separat umzusetzen."
+        ],
+        "missing": ["Je nach gewünschtem Connector: dokumentierter API-Scope, Render-Secret und getesteter Adapter"]
+    })
+    return jsonify(checked_at=datetime.now(timezone.utc).isoformat(),
+                   secret_values_exposed=False, groups=groups,
+                   note="Read-only Konfigurationsprüfung. Ein vorhandener Variablenname beweist nicht, dass der API-Schlüssel gültig oder der externe Dienst erreichbar ist.")
+
 if __name__=="__main__": app.run(host="0.0.0.0",port=int(os.getenv("PORT","10000")))
