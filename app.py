@@ -1153,6 +1153,8 @@ def integration_audit():
               "OPENAI_MODEL ist optional; aktuelle Modellwahl: " + os.getenv("OPENAI_MODEL", "Default")[:80] + ". API-Zugriff/Kontingent muss separat getestet werden."),
         group("ULTIMA Agent Bridge", ["ULTIMA_AGENT_SHARED_TOKEN"],
               "Geschützte Endpunkte: /api/agent/health und /api/agent/analyze. Das Gegenstück muss denselben Token sicher in Render besitzen."),
+        group("GitHub Repository API", ["GITHUB_TOKEN"],
+              "Für integrierte Repository-Dateiansicht: fein granularer Token mit Metadata: read und Contents: read. Schreibrechte erst nach separater Freigabe und PR-/Commit-Workflow aktivieren."),
         group("ASIC / Mining Hardware", ["MINING_GATEWAY_URL", "MINING_GATEWAY_TOKEN"],
               "Erwartet einen HTTPS-Gateway mit GET /api/status; derzeit nur Read-only-Telemetrie, keine Miner-Steuerung."),
         group("Mining-Pool Rewards", ["MINING_POOL_API_URL", "MINING_POOL_API_TOKEN"],
