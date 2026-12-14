@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+<defs>
+ <radialGradient id="core"><stop stop-color="#fff5c8"/><stop offset=".18" stop-color="#ffc45d"/><stop offset=".48" stop-color="#d87520"/><stop offset=".78" stop-color="#341a13"/><stop offset="1" stop-color="#090b11"/></radialGradient>
+ <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff0b8"/><stop offset=".45" stop-color="#d18a34"/><stop offset="1" stop-color="#5a351c"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="300" cy="300" r="284" fill="#080a0f" stroke="#a9a7a1" stroke-width="3"/>
+<g fill="none" stroke="#c5c2ba" opacity=".8">
+ <circle cx="300" cy="300" r="260" stroke-width="2"/><circle cx="300" cy="300" r="238" stroke-width="1"/>
+ <circle cx="300" cy="300" r="215" stroke-width="2"/>
+ <path d="M300 10 Q385 110 300 180 Q215 110 300 10Z M590 300 Q490 385 420 300 Q490 215 590 300Z M300 590 Q215 490 300 420 Q385 490 300 590Z M10 300 Q110 215 180 300 Q110 385 10 300Z" stroke-width="5"/>
+ <path d="M55 115 Q190 160 170 300 Q190 440 55 485 M545 115 Q410 160 430 300 Q410 440 545 485 M115 55 Q160 190 300 170 Q440 190 485 55 M115 545 Q160 410 300 430 Q440 410 485 545" stroke-width="3"/>
+ <path d="M300 35L345 205 565 300 345 395 300 565 255 395 35 300 255 205Z" stroke="url(#gold)" stroke-width="6"/>
+</g>
+<circle cx="300" cy="300" r="157" fill="#21150e" stroke="url(#gold)" stroke-width="13"/>
+<circle cx="300" cy="300" r="142" fill="url(#core)" stroke="#ffcf75" stroke-width="2" filter="url(#glow)"/>
+<g fill="none" stroke="#ffe0a0" opacity=".7" filter="url(#glow)">
+ <path d="M300 175 C380 220 380 270 300 300 C220 330 220 380 300 425 M175 300 C220 220 270 220 300 300 C330 380 380 380 425 300" stroke-width="4"/>
+ <path d="M225 215 Q300 260 375 215 Q340 300 375 385 Q300 340 225 385 Q260 300 225 215Z" stroke-width="2"/>
+</g>
+<circle cx="300" cy="300" r="8" fill="#fff5d5" filter="url(#glow)"/>
+</svg>
